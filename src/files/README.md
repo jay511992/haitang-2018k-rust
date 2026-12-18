@@ -1,4 +1,4 @@
-# HaiTangYunchi.library.2018k API 调用手册
+# 2018k API 调用手册
 
 ## 概述
 

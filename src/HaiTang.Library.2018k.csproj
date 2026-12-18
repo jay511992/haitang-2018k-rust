@@ -9,7 +9,6 @@
     <PackageId>$(AssemblyName)</PackageId>
     <Title>$(AssemblyName)</Title>
     <Version>1.5.9</Version>
-    <Authors>HaiTangYunchi</Authors>
     <Product>$(AssemblyName)</Product>
     <Description>提供与软件更新、用户管理、卡密验证、云变量操作等相关的 API 封装方法。
 支持多 API 地址故障转移、健康检测、加密解密等功能。</Description>
@@ -18,9 +17,9 @@
     <PackageRequireLicenseAcceptance>True</PackageRequireLicenseAcceptance>
     <IncludeSymbols>False</IncludeSymbols>
     <SymbolPackageFormat>symbols.nupkg</SymbolPackageFormat>
-    <RepositoryUrl>https://github.com/HaitangYunchi/HaiTang.library.2018k.git</RepositoryUrl>
-    <PackageTags>HaiTangYunchi;HaiTang.library;HaiTang.library.2018k;Update;haitang;yunchi;haitangyunchi;update;upgrade</PackageTags>
-    <Copyright>Copyright © 2026 HaiTangYunchi. All rights reserved.</Copyright>
+    <RepositoryUrl>https://github.com/jay511992/haitang-2018k-rust.git</RepositoryUrl>
+    <PackageTags>HaiTang.library;HaiTang.library.2018k;Update;haitang;yunchi;update;upgrade</PackageTags>
+    <Copyright>Copyright © 2026. All rights reserved.</Copyright>
     <PackageReadmeFile>README.md</PackageReadmeFile>
     <GenerateDocumentationFile>True</GenerateDocumentationFile>
     <PackageProjectUrl>https://www.nuget.org/packages/HaiTang.library.2018k</PackageProjectUrl>

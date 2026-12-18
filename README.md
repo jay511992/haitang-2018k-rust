@@ -1,4 +1,4 @@
-# HaiTangYunchi.library.2018k API 调用手册
+# 2018k API 调用手册
 
 **Rust 接入：** 将 Cargo 的路径依赖指向本项目根目录，参见 [Rust 使用说明](rust/README.md) 和 [可运行示例](rust/examples/basic.rs)。
 
