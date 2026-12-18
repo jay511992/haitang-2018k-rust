@@ -4,12 +4,9 @@ version = "1.5.9"
 edition = "2021"
 description = "Rust client for the HaiTang 2018K API, ported from the original C# library."
 license = "MIT"
-readme = "rust/README.md"
-include = ["rust/src/**", "rust/examples/**", "tests/**", "rust/README.md", "LICENSE", "Cargo.toml", "Cargo.lock"]
+readme = "README.md"
+include = ["src/**", "examples/**", "tests/**", "README.md", "LICENSE", "Cargo.toml", "Cargo.lock"]
 repository = "https://github.com/jay511992/haitang-2018k-rust.git"
-
-[lib]
-path = "rust/src/lib.rs"
 
 [dependencies]
 aes = "0.8"
@@ -35,6 +32,3 @@ zeroize = "1"
 tokio = { version = "1", features = ["rt-multi-thread", "test-util"] }
 tiny_http = "0.12"
 
-[[example]]
-name = "basic"
-path = "rust/examples/basic.rs"
