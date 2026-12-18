@@ -1,0 +1,134 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <!-- 让 NuGet 依赖 DLL 复制到输出目录（Obfuscar 3.0 要求） -->
+    <CopyLocalLockFileAssemblies>true</CopyLocalLockFileAssemblies>
+    <PackageId>$(AssemblyName)</PackageId>
+    <Title>$(AssemblyName)</Title>
+    <Version>1.5.9</Version>
+    <Authors>HaiTangYunchi</Authors>
+    <Product>$(AssemblyName)</Product>
+    <Description>提供与软件更新、用户管理、卡密验证、云变量操作等相关的 API 封装方法。
+支持多 API 地址故障转移、健康检测、加密解密等功能。</Description>
+    <PackageIcon>update.png</PackageIcon>
+    <PackageLicenseFile>License.txt</PackageLicenseFile>
+    <PackageRequireLicenseAcceptance>True</PackageRequireLicenseAcceptance>
+    <IncludeSymbols>False</IncludeSymbols>
+    <SymbolPackageFormat>symbols.nupkg</SymbolPackageFormat>
+    <RepositoryUrl>https://github.com/HaitangYunchi/HaiTang.library.2018k.git</RepositoryUrl>
+    <PackageTags>HaiTangYunchi;HaiTang.library;HaiTang.library.2018k;Update;haitang;yunchi;haitangyunchi;update;upgrade</PackageTags>
+    <Copyright>Copyright © 2026 HaiTangYunchi. All rights reserved.</Copyright>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <GenerateDocumentationFile>True</GenerateDocumentationFile>
+    <PackageProjectUrl>https://www.nuget.org/packages/HaiTang.library.2018k</PackageProjectUrl>
+    <PackageReleaseNotes>更新日志 (v2.1)
+
+📦 扩展了在创建卡密时可以传参绑定次数
+
+🔒 安全增强
+软件ID与开发者密钥改用 SecureString 存储，内存中不再留存明文
+移除硬编码盐值，改为从安全配置动态获取
+敏感数据仅在加解密时临时解密，用完立即擦除
+
+⚡ 性能优化
+HttpClient 改为全局单例，避免端口耗尽与资源泄漏
+
+🛡️ 代码健壮性
+Update 类标记为 sealed，防止派生类破坏安全模型
+实现 IDisposable 接口，规范资源释放
+
+📦 其他
+增加 SecureString 重载的 SetSoftwareId / SetDeveloperKey 方法
+旧版字符串参数方法标记为 [Obsolete]
+
+升级建议：请使用新的 SecureString 方式传递敏感信息，避免在托管堆中留下明文。</PackageReleaseNotes>
+  </PropertyGroup>
+
+	<PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|AnyCPU'">
+		<DebugType>none</DebugType>
+	</PropertyGroup>
+
+	<PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|AnyCPU'">
+		<DebugType>none</DebugType>
+	</PropertyGroup>
+
+	<ItemGroup>
+		<None Remove="files\License.txt" />
+		<None Remove="files\update.png" />
+		<None Remove="files\README.md" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<PackageReference Include="Newtonsoft.Json" Version="13.0.4" />
+		<PackageReference Include="NLog" Version="6.2.2" />
+		<PackageReference Include="Obfuscar" Version="3.0.2">
+			<PrivateAssets>all</PrivateAssets>
+			<IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+		</PackageReference>
+		<PackageReference Include="System.Management" Version="11.0.1" />
+		<PackageReference Include="System.Security.Cryptography.ProtectedData" Version="11.0.1" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<Resource Include="files\License.txt">
+			<Pack>True</Pack>
+			<PackagePath>\</PackagePath>
+		</Resource>
+		<Resource Include="files\README.md">
+			<Pack>True</Pack>
+			<PackagePath>\</PackagePath>
+		</Resource>
+		<Resource Include="files\update.png">
+			<Pack>True</Pack>
+			<PackagePath>\</PackagePath>
+		</Resource>
+	</ItemGroup>
+
+	<!-- 打包规则：将输出目录的所有相关文件打入NuGet包 -->
+	<ItemGroup>
+		<None Include="$(OutputPath)*.exe" Pack="true" PackagePath="content\" />
+		<None Include="$(OutputPath)*.json" Pack="true" PackagePath="content\" />
+		<None Include="$(OutputPath)*.dll" Pack="true" PackagePath="content\" />
+		<None Include="$(OutputPath)HaiTang.library.2018k.xml" Pack="true" PackagePath="content\" />
+		<None Include="$(OutputPath)*.targets" Pack="true" PackagePath="build/$(PackageId).targets" />
+	</ItemGroup>
+
+	<!-- 配置文件和目标文件的复制规则 -->
+	<ItemGroup>
+		<!-- 只在Release模式下将混淆配置文件复制到输出目录 -->
+		<None Update="obfuscar.xml" Condition="'$(Configuration)' == 'Release'">
+			<CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+		</None>
+		<None Update="upgrade.targets">
+			<CopyToOutputDirectory>Always</CopyToOutputDirectory>
+		</None>
+	</ItemGroup>
+
+	<!-- 核心：在Release构建后自动执行混淆并覆盖主输出文件的Target -->
+	<Target Name="ObfuscarTask" AfterTargets="AfterBuild" Condition="'$(Configuration)' == 'Release'">
+		<PropertyGroup>
+			<ObfuscatedOutputDir>$(OutDir)Obfuscated</ObfuscatedOutputDir>
+			<ObfuscatedDllPath>$(ObfuscatedOutputDir)\$(TargetFileName)</ObfuscatedDllPath>
+			<ObfuscarTempConfig>$(OutDir)obfuscar.generated.xml</ObfuscarTempConfig>
+		</PropertyGroup>
+
+		<!-- 步骤1: 生成带绝对路径的 obfuscar 配置文件 -->
+		<Message Text="[Obfuscar] 生成配置文件..." Importance="high" />
+		<Exec WorkingDirectory="$(MSBuildProjectDirectory)" Command="powershell -NoProfile -ExecutionPolicy Bypass -File obfuscar-generate.ps1" />
+
+		<!-- 步骤2: 执行混淆（配置文件路径必须绝对路径） -->
+		<Message Text="[Obfuscar] 开始执行代码混淆..." Importance="high" />
+		<Exec WorkingDirectory="$(MSBuildProjectDirectory)" Command="&quot;$(Obfuscar)&quot; &quot;$([System.IO.Path]::GetFullPath($(ObfuscarTempConfig)))&quot;" />
+
+		<!-- 步骤3: 将混淆后的DLL复制回主输出目录，覆盖原始文件 -->
+		<Copy SourceFiles="$(ObfuscatedDllPath)" DestinationFiles="$(TargetPath)" OverwriteReadOnlyFiles="true" Condition="Exists('$(ObfuscatedDllPath)')" />
+
+		<!-- 步骤4: 输出最终结果信息 -->
+		<Message Text="[Obfuscar] 混淆成功！文件已复制至: $(TargetPath)" Importance="high" Condition="Exists('$(ObfuscatedDllPath)')" />
+		<Warning Text="[Obfuscar] 警告：未找到混淆输出文件 '$(ObfuscatedDllPath)'，打包的可能是未混淆版本。" Condition="!Exists('$(ObfuscatedDllPath)')" />
+	</Target>
+
+</Project>
